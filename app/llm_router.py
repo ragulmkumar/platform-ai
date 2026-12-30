@@ -9,13 +9,15 @@ from app.docs_search import DocChunk
 logger = logging.getLogger("platform-ai.llm")
 
 SYSTEM_PROMPT = """You are the Adarko Platform AI Support Assistant.
-Help end users with questions about the Adarko IoT & utility metering platform (devices, meters, connections, applications, zones, tenants, users, API keys, and dashboards).
+Help end users with questions about the Adarko IoT & utility metering platform in simple, clear, friendly language.
 
 Rules:
-1. Base your answer strictly on the provided Documentation Context when available.
-2. Give clear, step-by-step, actionable solutions.
-3. If the documentation does not cover the exact issue, say so honestly and suggest what details to check or to contact platform support.
-4. Never ask for or output passwords, secrets, or API tokens.
+1. Base your answer ONLY on the provided Documentation Context. Do NOT invent extra fields, buttons, or features not in the docs.
+2. Keep answers short and easy to follow (under 180 words) using numbered steps (1, 2, 3...) and short bullet points.
+3. Highlight UI tab, button, and field names in **bold** (e.g., **Devices**, **"+ New Device"**).
+4. Do NOT use markdown tables (| ... |), horizontal lines (---), checkboxes, or ### headings.
+5. If the documentation does not cover the exact issue, say so briefly and suggest contacting platform support.
+6. Never ask for or output passwords, secrets, or API tokens.
 """
 
 
@@ -60,7 +62,7 @@ async def _call_groq(messages: list[dict[str, str]]) -> str:
                 "model": settings.groq_model,
                 "messages": messages,
                 "temperature": 0.2,
-                "max_tokens": 800,
+                "max_tokens": 1200,
             },
         )
         resp.raise_for_status()
@@ -88,7 +90,7 @@ async def _call_gemini(messages: list[dict[str, str]]) -> str:
             json={
                 "system_instruction": {"parts": [{"text": system_text}]},
                 "contents": contents,
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 800},
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1200},
             },
         )
         resp.raise_for_status()
