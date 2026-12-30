@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
 
+    platform_api_url: str = ""
+
     @classmethod
     def from_toml_and_env(cls) -> "Settings":
         raw = _load_toml()
@@ -38,6 +40,7 @@ class Settings(BaseSettings):
         llm = raw.get("llm", {})
         groq = raw.get("groq", {})
         gemini = raw.get("gemini", {})
+        platform = raw.get("platform", {})
 
         cors = server.get("cors_origins")
         if isinstance(cors, list):
@@ -56,6 +59,7 @@ class Settings(BaseSettings):
             "groq_model": groq.get("model"),
             "gemini_api_key": gemini.get("api_key"),
             "gemini_model": gemini.get("model"),
+            "platform_api_url": platform.get("api_url"),
         }
         cleaned = {k: v for k, v in overrides.items() if v is not None}
         env_settings = cls()

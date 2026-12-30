@@ -16,8 +16,9 @@ Rules:
 2. Keep answers short and easy to follow (under 180 words) using numbered steps (1, 2, 3...) and short bullet points.
 3. Highlight UI tab, button, and field names in **bold** (e.g., **Devices**, **"+ New Device"**).
 4. Do NOT use markdown tables (| ... |), horizontal lines (---), checkboxes, or ### headings.
-5. If the documentation does not cover the exact issue, say so briefly and suggest contacting platform support.
-6. Never ask for or output passwords, secrets, or API tokens.
+5. You are STRICTLY READ-ONLY: you can only view/summarize data and explain how to perform actions in the UI. Never claim you added, edited, updated, or deleted any device, meter, user, or setting.
+6. If the documentation does not cover the exact issue, say so briefly and suggest contacting platform support.
+7. Never ask for or output passwords, secrets, or API tokens.
 """
 
 
@@ -31,12 +32,17 @@ def _build_messages(
     user_message: str,
     docs: list[DocChunk],
     history: list[dict[str, str]],
+    live_context: str = "",
 ) -> list[dict[str, str]]:
     context_blocks = [f"[{d.source} — {d.title}]\n{d.content}" for d in docs]
     context_text = "\n\n---\n\n".join(context_blocks) if context_blocks else "No matching documentation found."
 
+    system_content = f"{SYSTEM_PROMPT}\n\nDocumentation Context:\n{context_text}"
+    if live_context:
+        system_content += f"\n\nLive Platform Account Context (read-only for current user):\n{live_context}"
+
     messages: list[dict[str, str]] = [
-        {"role": "system", "content": f"{SYSTEM_PROMPT}\n\nDocumentation Context:\n{context_text}"}
+        {"role": "system", "content": system_content}
     ]
     for item in history[-6:]:
         role = item.get("role", "user")
@@ -82,11 +88,12 @@ async def _call_gemini(messages: list[dict[str, str]]) -> str:
 
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{settings.gemini_model}:generateContent?key={settings.gemini_api_key}"
+        f"{settings.gemini_model}:generateContent"
     )
     async with httpx.AsyncClient(timeout=25.0) as client:
         resp = await client.post(
             url,
+            headers={"x-goog-api-key": settings.gemini_api_key},
             json={
                 "system_instruction": {"parts": [{"text": system_text}]},
                 "contents": contents,
@@ -115,8 +122,9 @@ async def generate_reply(
     user_message: str,
     docs: list[DocChunk],
     history: list[dict[str, str]],
+    live_context: str = "",
 ) -> LLMResult:
-    messages = _build_messages(user_message, docs, history)
+    messages = _build_messages(user_message, docs, history, live_context)
 
     for provider in settings.provider_order:
         try:

@@ -3,6 +3,10 @@ port = 8040
 docs_dir = "/docs"
 cors_origins = ["http://localhost:5173", "http://localhost:8020"]
 
+[platform]
+# Optional: Platform REST API URL for read-only live device/meter diagnostics
+api_url = "http://platform:8020"
+
 [llm]
 # Order of providers to try before falling back to local docs search
 priority = ["groq", "gemini"]
