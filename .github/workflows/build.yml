@@ -34,7 +34,9 @@ jobs:
         run: echo "short_sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
       - name: Build and push image
-        run: |
-          IMAGE="ghcr.io/${{ github.repository_owner }}/platform-ai:${{ steps.vars.outputs.short_sha }}"
-          docker build --progress=plain . -t "$IMAGE"
-          docker push "$IMAGE"
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: ghcr.io/${{ github.repository_owner }}/platform-ai:${{ steps.vars.outputs.short_sha }}
