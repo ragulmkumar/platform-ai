@@ -2,7 +2,7 @@ import os
 import tomllib
 from pathlib import Path
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings
 
 
 def _load_toml() -> dict:
@@ -19,8 +19,6 @@ def _load_toml() -> dict:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
-
     port: int = 8040
     docs_dir: str = "../platform-docs/docs"
     cors_origins: str = "http://localhost:5173,http://localhost:8020"
@@ -60,7 +58,6 @@ class Settings(BaseSettings):
             "gemini_model": gemini.get("model"),
         }
         cleaned = {k: v for k, v in overrides.items() if v is not None}
-        # Env vars take precedence over TOML values if explicitly set
         env_settings = cls()
         for field_name in cleaned:
             if field_name.upper() in os.environ:
