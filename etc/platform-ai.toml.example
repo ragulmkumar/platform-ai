@@ -1,0 +1,16 @@
+[server]
+port = 8040
+docs_dir = "/docs"
+cors_origins = ["http://localhost:5173", "http://localhost:8020"]
+
+[llm]
+# Order of providers to try before falling back to local docs search
+priority = ["groq", "gemini"]
+
+[groq]
+api_key = "gsk_your_groq_api_key_here"
+model = "openai/gpt-oss-120b"
+
+[gemini]
+api_key = ""
+model = "gemini-2.5-flash"

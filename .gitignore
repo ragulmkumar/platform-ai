@@ -1,0 +1,7 @@
+.env
+.venv/
+etc/*.toml
+!etc/*.toml.example
+__pycache__/
+*.pyc
+.DS_Store
